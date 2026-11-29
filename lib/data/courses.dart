@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:campus_buddy_kict/models/course.dart';
+import 'package:findback/models/course.dart';
 
 final Map<String, int> dayOrder = {
   'Monday': 1,

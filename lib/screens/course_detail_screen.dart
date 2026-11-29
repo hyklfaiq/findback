@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:campus_buddy_kict/models/course.dart';
-import 'package:campus_buddy_kict/screens/edit_course_screen.dart';
+import 'package:findback/models/course.dart';
+import 'package:findback/screens/edit_course_screen.dart';
 
 class CourseDetailScreen extends StatelessWidget {
   const CourseDetailScreen({

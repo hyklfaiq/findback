@@ -1,28 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:campus_buddy_kict/data/courses.dart';
-import 'package:campus_buddy_kict/models/course.dart';
-import 'package:campus_buddy_kict/add_course_dialog.dart';
-import 'package:campus_buddy_kict/screens/course_detail_screen.dart';
-import 'package:campus_buddy_kict/screens/confirmation_screen.dart';
+import 'package:findback/data/courses.dart';
+import 'package:findback/models/course.dart';
+import 'package:findback/add_course_dialog.dart';
+import 'package:findback/screens/course_detail_screen.dart';
 
-class CoursesScreen extends StatefulWidget {
-  const CoursesScreen({super.key});
+class ItemsScreen extends StatefulWidget {
+  const ItemsScreen({super.key});
 
   @override
-  State<CoursesScreen> createState() => _CoursesScreenState();
+  State<ItemsScreen> createState() => _ItemsScreenState();
 }
 
-class _CoursesScreenState extends State<CoursesScreen> {
+class _ItemsScreenState extends State<ItemsScreen> {
   bool _favoritesOnly = false;
   late List<Course> _courses;
-
-  /*void _toggleEnrolled(int index) {
-    setState(() {
-      _courses[index] = _courses[index].copyWith(
-        enrolled: !_courses[index].enrolled,
-      );
-    });
-  }*/
 
   void _toggleFavorite(int index) {
     setState(() {
@@ -30,29 +21,6 @@ class _CoursesScreenState extends State<CoursesScreen> {
         isFavorite: !_courses[index].isFavorite,
       );
     });
-  }
-
-  Future<void> _clearAllFavorites() async {
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => const ConfirmationScreen()),
-    );
-
-    if (!mounted) return;
-
-    if (result == true) {
-      setState(() {
-        _courses = _courses.map((course) {
-          return course.copyWith(isFavorite: false);
-        }).toList();
-
-        _favoritesOnly = false;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('All favourites have been cleared!')),
-      );
-    }
   }
 
   Future<void> _addCourse() async {
@@ -125,11 +93,6 @@ class _CoursesScreenState extends State<CoursesScreen> {
       appBar: AppBar(
         title: const Text('My Courses'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_sweep),
-            tooltip: 'Clear All Favourites',
-            onPressed: _clearAllFavorites,
-          ),
           IconButton(icon: const Icon(Icons.add), onPressed: _addCourse),
           IconButton(
             icon: _isGrid ? const Icon(Icons.grid_on) : const Icon(Icons.list),
