@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:findback/models/course.dart';
+/*import 'package:flutter/material.dart';
+import 'package:findback/models/item.dart';
 
 class EditCourseScreen extends StatefulWidget {
   final Course course;
@@ -167,4 +167,4 @@ class _EditCourseScreenState extends State<EditCourseScreen> {
       ),
     );
   }
-}
+}*/

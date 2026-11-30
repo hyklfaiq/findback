@@ -1,8 +1,6 @@
+import 'package:findback/data/items.dart';
+import 'package:findback/models/item.dart';
 import 'package:flutter/material.dart';
-import 'package:findback/data/courses.dart';
-import 'package:findback/models/course.dart';
-import 'package:findback/add_course_dialog.dart';
-import 'package:findback/screens/course_detail_screen.dart';
 
 class ItemsScreen extends StatefulWidget {
   const ItemsScreen({super.key});
@@ -12,238 +10,165 @@ class ItemsScreen extends StatefulWidget {
 }
 
 class _ItemsScreenState extends State<ItemsScreen> {
-  bool _favoritesOnly = false;
-  late List<Course> _courses;
+  String _selectedFilter = 'All';
+  String _searchQuery = '';
 
-  void _toggleFavorite(int index) {
-    setState(() {
-      _courses[index] = _courses[index].copyWith(
-        isFavorite: !_courses[index].isFavorite,
-      );
-    });
-  }
-
-  Future<void> _addCourse() async {
-    final course = await showDialog<Course>(
-      context: context,
-      builder: (_) =>
-          AddCourseDialog(existingCodes: _courses.map((c) => c.code).toList()),
-    );
-    if (course == null) return;
-    setState(() => _courses.add(course));
-  }
-
-  Future<void> _removeCourse(int index) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Remove course?'),
-        content: const Text('Are you sure you want to remove this course?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      setState(() {
-        _courses.removeAt(index);
-      });
-    }
-  }
+  late List<Item> _items;
 
   @override
   void initState() {
     super.initState();
-    _courses = List.of(sampleCourses);
+    _items = List.of(sampleItems);
   }
 
-  bool _isGrid = false;
   @override
   Widget build(BuildContext context) {
-    int totalCh = 0;
+    // Search and filter
+    final shown = _items.where((item) {
+      final matchesFilter =
+          _selectedFilter == 'All' || item.status == _selectedFilter;
 
-    for (final c in _courses) {
-      totalCh += c.creditHours;
-    }
+      final query = _searchQuery.toLowerCase();
 
-    /*final enrolledCh = _courses
-        .where((c) => c.enrolled)
-        .fold<int>(0, (sum, c) => sum + c.creditHours);
-*/
-    //final shown = _courses.toList();
-    //final shown = sampleCourses.where((c) => c.day == 'Monday').toList();
+      final matchesSearch =
+          item.name.toLowerCase().contains(query) ||
+          item.location.toLowerCase().contains(query);
 
-    final shown = _courses.where((course) {
-      if (_favoritesOnly && !course.isFavorite) {
-        return false;
-      }
-
-      return true;
+      return matchesFilter && matchesSearch;
     }).toList();
-    shown.sort((a, b) => dayOrder[a.day]!.compareTo(dayOrder[b.day]!));
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Courses'),
-        actions: [
-          IconButton(icon: const Icon(Icons.add), onPressed: _addCourse),
-          IconButton(
-            icon: _isGrid ? const Icon(Icons.grid_on) : const Icon(Icons.list),
-            tooltip: 'Grid view',
-            onPressed: () => setState(() => _isGrid = !_isGrid),
-          ),
-        ],
+        title: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              //logo placeholder
+              child: const Icon(Icons.search, size: 22),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'FindBack',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
       ),
+
       body: Column(
         children: [
-          Card(
-            margin: const EdgeInsets.all(12),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
-                '${_courses.length} courses · $totalCh credit hours',
+          // Search bar
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              onChanged: (value) {
+                setState(() {
+                  _searchQuery = value;
+                });
+              },
+              decoration: InputDecoration(
+                hintText: 'Search items or locations...',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
+
+          // Filter chips
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
-              children: [
-                FilterChip(
-                  label: const Text('★ favourites only'),
-                  selected: _favoritesOnly,
-                  onSelected: (value) {
-                    setState(() {
-                      _favoritesOnly = value;
-                    });
-                  },
-                ),
-              ],
+              children: ['All', 'Lost', 'Found', 'Returned'].map((filter) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: FilterChip(
+                    label: Text(filter),
+                    selected: _selectedFilter == filter,
+                    onSelected: (value) {
+                      setState(() {
+                        _selectedFilter = filter;
+                      });
+                    },
+                  ),
+                );
+              }).toList(),
             ),
           ),
-          Expanded(
-            child: _isGrid
-                ? GridView.builder(
-                    padding: const EdgeInsets.all(8),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 8,
-                          crossAxisSpacing: 8,
-                        ),
-                    itemCount: shown.length,
-                    itemBuilder: (context, index) {
-                      final course = shown[index];
+          // List header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Reported Items',
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
 
-                      return Card(
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(course.icon, size: 40),
-                              const SizedBox(height: 8),
-                              Text(
-                                course.code,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                child: Text(
-                                  course.name,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  )
-                : shown.isEmpty
-                ? const Center(child: Text('No classes! Alhamdulillah :)'))
+          // Items list with temporary status badge using chip
+          Expanded(
+            child: shown.isEmpty
+                ? const Center(child: Text('No items found'))
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: shown.length,
                     itemBuilder: (context, index) {
-                      final course = shown[index];
-                      final actualIndex = _courses.indexOf(course);
+                      final item = shown[index];
 
                       return ListTile(
                         tileColor: index.isOdd
                             ? Colors.black.withValues(alpha: 0.03)
                             : null,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
                         leading: CircleAvatar(
                           backgroundColor: Theme.of(context)
                               .colorScheme
                               .primaryContainer,
                           child: Icon(
-                            course.enrolled ? Icons.check_circle : course.icon,
-                            color: course.enrolled
-                                ? Colors.green
-                                : Theme.of(context)
-                                      .colorScheme
-                                      .onPrimaryContainer,
+                            Icons.inventory_2_outlined,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
                           ),
                         ),
-                        title: Text(course.code),
-                        subtitle: Text(
-                          '${course.name} · ${course.creditHours} CH\n'
-                          '${course.day} ${course.time.split('–')[0]} · ${course.venue}\n'
-                          '${course.instructor ?? 'TBA'}',
+                        title: Text(
+                          item.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-
-                        onTap: () async {
-                          final result = await Navigator.push<Object?>(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  CourseDetailScreen(course: course),
-                            ),
-                          );
-
-                          if (!mounted) return;
-
-                          if (result is Course) {
-                            setState(() {
-                              final index = _courses.indexOf(course);
-
-                              if (index != -1) {
-                                _courses[index] = result;
-                              }
-                            });
-                          } else if (result == true) {
-                            setState(() {
-                              _courses.remove(course);
-                            });
-                          }
+                        subtitle: Text('${item.location} · ${item.date}'),
+                        trailing: Chip(label: Text(item.status)),
+                        onTap: () {
+                          // Navigate to detail screen 
                         },
-
-                        onLongPress: () => _removeCourse(actualIndex),
-                        trailing: IconButton(
-                          icon: Icon(
-                            course.isFavorite ? Icons.star : Icons.star_border,
-                            color: course.isFavorite ? Colors.amber : null,
-                          ),
-                          onPressed: () => _toggleFavorite(actualIndex),
-                        ),
                       );
                     },
                   ),
           ),
         ],
+      ),
+
+      // Report item button
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          // Navigate to add/edit screen
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Report Item'),
       ),
     );
   }

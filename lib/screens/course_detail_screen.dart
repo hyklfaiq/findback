@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:findback/models/course.dart';
+/*import 'package:flutter/material.dart';
+import 'package:findback/models/item.dart';
 import 'package:findback/screens/edit_course_screen.dart';
 
 class CourseDetailScreen extends StatelessWidget {
@@ -86,3 +86,4 @@ class CourseDetailScreen extends StatelessWidget {
     );
   }
 }
+*/

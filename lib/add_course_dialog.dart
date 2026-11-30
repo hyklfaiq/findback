@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:findback/models/course.dart';
+/*import 'package:flutter/material.dart';
+import 'package:findback/models/item.dart';
 
 class AddCourseDialog extends StatefulWidget {
   final List<String> existingCodes;
@@ -140,3 +140,4 @@ class _AddCourseDialogState extends State<AddCourseDialog> {
     );
   }
 }
+*/
