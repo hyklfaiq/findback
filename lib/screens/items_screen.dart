@@ -1,5 +1,7 @@
 import 'package:findback/data/items.dart';
 import 'package:findback/models/item.dart';
+import 'package:findback/screens/detail_screen.dart';
+import 'package:findback/screens/report_screen.dart';
 import 'package:flutter/material.dart';
 
 class ItemsScreen extends StatefulWidget {
@@ -19,6 +21,38 @@ class _ItemsScreenState extends State<ItemsScreen> {
   void initState() {
     super.initState();
     _items = List.of(sampleItems);
+  }
+
+  // Opens the add form and puts the saved item at the top of the list
+  Future<void> _reportItem() async {
+    final newItem = await Navigator.push<Item>(
+      context,
+      MaterialPageRoute(builder: (_) => const ReportScreen()),
+    );
+
+    if (newItem == null || !mounted) return;
+
+    setState(() => _items.insert(0, newItem));
+  }
+
+  // Opens the detail screen, which can update or delete the item
+  void _openDetails(Item item) {
+    final index = _items.indexOf(item);
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DetailScreen(
+          item: item,
+          onUpdate: (updatedItem) {
+            setState(() => _items[index] = updatedItem);
+          },
+          onDelete: () {
+            setState(() => _items.removeAt(index));
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -152,9 +186,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                         ),
                         subtitle: Text('${item.location} · ${item.date}'),
                         trailing: Chip(label: Text(item.status)),
-                        onTap: () {
-                          // Navigate to detail screen 
-                        },
+                        onTap: () => _openDetails(item),
                       );
                     },
                   ),
@@ -164,9 +196,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
 
       // Report item button
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          // Navigate to add/edit screen
-        },
+        onPressed: _reportItem,
         icon: const Icon(Icons.add),
         label: const Text('Report Item'),
       ),
