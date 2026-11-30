@@ -1,7 +1,8 @@
 import 'package:findback/data/items.dart';
 import 'package:findback/models/item.dart';
-import 'package:findback/screens/detail_screen.dart';
+import 'package:findback/screens/item_detail_screen.dart';
 import 'package:findback/screens/report_screen.dart';
+import 'package:findback/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 
 class ItemsScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => DetailScreen(
+        builder: (_) => ItemDetailScreen(
           item: item,
           onUpdate: (updatedItem) {
             setState(() => _items[index] = updatedItem);
@@ -151,7 +152,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
             ),
           ),
 
-          // Items list with temporary status badge using chip
+          // Items list with status badge
           Expanded(
             child: shown.isEmpty
                 ? const Center(child: Text('No items found'))
@@ -185,7 +186,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text('${item.location} · ${item.date}'),
-                        trailing: Chip(label: Text(item.status)),
+                        trailing: StatusBadge(status: item.status),
                         onTap: () => _openDetails(item),
                       );
                     },
