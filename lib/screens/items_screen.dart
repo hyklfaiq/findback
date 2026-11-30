@@ -1,6 +1,8 @@
 import 'package:findback/data/items.dart';
 import 'package:findback/models/item.dart';
 import 'package:flutter/material.dart';
+import 'package:findback/screens/item_detail_screen.dart';
+import 'package:findback/widgets/status_badge.dart';
 
 class ItemsScreen extends StatefulWidget {
   const ItemsScreen({super.key});
@@ -151,9 +153,14 @@ class _ItemsScreenState extends State<ItemsScreen> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text('${item.location} · ${item.date}'),
-                        trailing: Chip(label: Text(item.status)),
+                        trailing: StatusBadge(status: item.status),
                         onTap: () {
-                          // Navigate to detail screen 
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ItemDetailScreen(item: item),
+                            ),
+                          ); 
                         },
                       );
                     },
