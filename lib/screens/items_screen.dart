@@ -3,6 +3,7 @@ import 'package:findback/models/item.dart';
 import 'package:flutter/material.dart';
 import 'package:findback/screens/item_detail_screen.dart';
 import 'package:findback/widgets/status_badge.dart';
+import 'package:findback/screens/report_screen.dart';
 
 class ItemsScreen extends StatefulWidget {
   const ItemsScreen({super.key});
@@ -172,7 +173,12 @@ class _ItemsScreenState extends State<ItemsScreen> {
       // Report item button
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          // Navigate to add/edit screen
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ReportScreen(),
+            ),
+          );
         },
         icon: const Icon(Icons.add),
         label: const Text('Report Item'),
