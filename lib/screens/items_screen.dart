@@ -86,9 +86,33 @@ class _ItemsScreenState extends State<ItemsScreen> {
       ),
     );
   }
-
+Widget _buildStat(String label, int count, Color color) {
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            count.toString(),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ],
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
+    // Statistics
+    final lostItems = _items.where((item) => item.status == 'Lost').length;
+    final foundItems = _items.where((item) => item.status == 'Found').length;
+    final returnedItems = _items
+        .where((item) => item.status == 'Returned')
+        .length;
+
     // Search and filter
     final shown = _items.where((item) {
       final matchesFilter =
@@ -166,8 +190,28 @@ class _ItemsScreenState extends State<ItemsScreen> {
                   ),
                 );
               }).toList(),
+              
+            ),
+          ), // Statistics card
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 8,
+                ),
+                child: Row(
+                  children: [
+                    _buildStat('Lost', lostItems, Colors.grey),
+                    _buildStat('Found', foundItems, Colors.blue),
+                    _buildStat('Returned', returnedItems, Colors.green),
+                  ],
+                ),
+              ),
             ),
           ),
+          
           // List header
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -175,10 +219,13 @@ class _ItemsScreenState extends State<ItemsScreen> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Reported Items',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    'Reported Items (${_items.length})',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Text(
@@ -191,7 +238,6 @@ class _ItemsScreenState extends State<ItemsScreen> {
               ],
             ),
           ),
-
           // Items list with temporary status badge using chip
           Expanded(
             child: shown.isEmpty
