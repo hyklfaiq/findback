@@ -1,4 +1,5 @@
 import 'package:findback/models/item.dart';
+import 'package:findback/screens/report_screen.dart';
 import 'package:findback/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,19 @@ class ItemDetailScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Contact copied to clipboard')),
     );
+  }
+
+  // Open the form pre-filled with this item. If it is saved, go back to
+  // the list and hand it the edited item.
+  Future<void> _editItem(BuildContext context) async {
+    final edited = await Navigator.push<Item>(
+      context,
+      MaterialPageRoute(builder: (_) => ReportScreen(item: item)),
+    );
+
+    if (edited == null || !context.mounted) return;
+
+    Navigator.pop(context, edited);
   }
 
   void _showComingSoon(BuildContext context, String action) {
@@ -146,7 +160,7 @@ class ItemDetailScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => _showComingSoon(context, 'Edit'),
+                    onPressed: () => _editItem(context),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit'),
                   ),

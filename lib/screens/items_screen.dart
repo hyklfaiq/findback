@@ -24,6 +24,69 @@ class _ItemsScreenState extends State<ItemsScreen> {
     _items = List.of(sampleItems);
   }
 
+  void _showMessage(String text, {SnackBarAction? action}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text),
+          action: action,
+          // Close by itself even when it has an Undo button
+          persist: false,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+  }
+
+  // Add: open the form and put the new item at the top of the list
+  Future<void> _addItem() async {
+    final newItem = await Navigator.push<Item>(
+      context,
+      MaterialPageRoute(builder: (_) => const ReportScreen()),
+    );
+
+    // null means the user closed the form without saving
+    if (newItem == null || !mounted) return;
+
+    setState(() => _items.insert(0, newItem));
+    _showMessage('Report saved');
+  }
+
+  // Open the detail screen, which hands back the item if it was edited
+  Future<void> _openItem(Item item) async {
+    final edited = await Navigator.push<Item>(
+      context,
+      MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
+    );
+
+    if (edited == null || !mounted) return;
+
+    setState(() {
+      final index = _items.indexOf(item);
+      if (index != -1) _items[index] = edited;
+    });
+    _showMessage('Changes saved');
+  }
+
+  // E4: swipe to delete, with Undo
+  void _deleteItem(Item item) {
+    final index = _items.indexOf(item);
+    if (index == -1) return;
+
+    setState(() => _items.removeAt(index));
+
+    _showMessage(
+      '${item.name} deleted',
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () {
+          // Put it back where it was
+          setState(() => _items.insert(index.clamp(0, _items.length), item));
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Search and filter
@@ -108,15 +171,24 @@ class _ItemsScreenState extends State<ItemsScreen> {
           // List header
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Reported Items',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Reported Items',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
+                Text(
+                  'Swipe left to delete',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
 
@@ -130,39 +202,47 @@ class _ItemsScreenState extends State<ItemsScreen> {
                     itemBuilder: (context, index) {
                       final item = shown[index];
 
-                      return ListTile(
-                        tileColor: index.isOdd
-                            ? Colors.black.withValues(alpha: 0.03)
-                            : null,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 6,
-                        ),
-                        leading: CircleAvatar(
-                          backgroundColor: Theme.of(context)
-                              .colorScheme
-                              .primaryContainer,
+                      return Dismissible(
+                        // Each Item object is unique, so it can be the key
+                        key: ObjectKey(item),
+                        direction: DismissDirection.endToStart,
+                        onDismissed: (_) => _deleteItem(item),
+                        background: Container(
+                          color: Theme.of(context).colorScheme.error,
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Icon(
-                            Icons.inventory_2_outlined,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer,
+                            Icons.delete_outline,
+                            color: Theme.of(context).colorScheme.onError,
                           ),
                         ),
-                        title: Text(
-                          item.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text('${item.location} · ${item.date}'),
-                        trailing: StatusBadge(status: item.status),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ItemDetailScreen(item: item),
+                        child: ListTile(
+                          tileColor: index.isOdd
+                              ? Colors.black.withValues(alpha: 0.03)
+                              : null,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
+                          leading: CircleAvatar(
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            child: Icon(
+                              Icons.inventory_2_outlined,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer,
                             ),
-                          ); 
-                        },
+                          ),
+                          title: Text(
+                            item.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text('${item.location} · ${item.date}'),
+                          trailing: StatusBadge(status: item.status),
+                          onTap: () => _openItem(item),
+                        ),
                       );
                     },
                   ),
@@ -172,14 +252,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
 
       // Report item button
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const ReportScreen(),
-            ),
-          );
-        },
+        onPressed: _addItem,
         icon: const Icon(Icons.add),
         label: const Text('Report Item'),
       ),
