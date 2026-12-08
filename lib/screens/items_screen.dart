@@ -52,20 +52,36 @@ class _ItemsScreenState extends State<ItemsScreen> {
     _showMessage('Report saved');
   }
 
-  // Open the detail screen, which hands back the item if it was edited
+  // Open the detail screen, which hands back an updated or deleted result
   Future<void> _openItem(Item item) async {
-    final edited = await Navigator.push<Item>(
+    final result = await Navigator.push<ItemDetailResult>(
       context,
       MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
     );
 
-    if (edited == null || !mounted) return;
+    if (result == null || !mounted) return;
 
-    setState(() {
-      final index = _items.indexOf(item);
-      if (index != -1) _items[index] = edited;
-    });
-    _showMessage('Changes saved');
+    final index = _items.indexOf(item);
+    if (index == -1) return;
+
+    if (result.isDeleted) {
+      setState(() => _items.removeAt(index));
+      _showMessage(
+        '${item.name} deleted (${result.deleteReason})',
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            setState(() => _items.insert(index.clamp(0, _items.length), item));
+          },
+        ),
+      );
+      return;
+    }
+
+    if (result.updatedItem != null) {
+      setState(() => _items[index] = result.updatedItem!);
+      _showMessage('Changes saved');
+    }
   }
 
   // E4: swipe to delete, with Undo
