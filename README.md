@@ -102,7 +102,7 @@ Returned.
 |                   Member               | Matric No. | Contributions |
 |----------------------------------------|------------|---------------|
 | Muhammad Hannan bin Rozlan             | 2319717    | ItemStorage (shared_preferences), Profile, About screen, README |
-| Muhammad Haiqal Faiq bin Hairulhuda    | 2318463    | Git repo, Item model and data sample, bottom-nav shell + Navigator routes, List screen, search-as-you-type, status                                                           filter chips (All / Lost / Found / Returned), E3 Stats card |
+| Muhammad Haikal Faiq bin Hairulhuda    | 2318463    | Git repo, Item model and data sample, bottom-nav shell + Navigator routes, List screen, search-as-you-type, status                                                           filter chips (All / Lost / Found / Returned), E3 Stats card |
 | Muhammad Harith Syafi bin Jasmi        | 2313387    | Detail screen, Change status flow + confirm, delete with confirm dialog, StatusBadge custom widget, E6 Copy contact |
 | Muhammad Mirza Aqashah bin Abdul Razak | 2319639    |Add/Edit form screen, 3 validators, date picker, status dropdown, E4 Swipe to delete + Undo |
 
