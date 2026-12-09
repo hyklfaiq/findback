@@ -1,10 +1,10 @@
 import 'package:findback/data/items.dart';
 import 'package:findback/models/item.dart';
-import 'package:flutter/material.dart';
 import 'package:findback/screens/item_detail_screen.dart';
-import 'package:findback/widgets/status_badge.dart';
 import 'package:findback/screens/report_screen.dart';
 import 'package:findback/services/item_storage.dart';
+import 'package:findback/widgets/status_badge.dart';
+import 'package:flutter/material.dart';
 
 class ItemsScreen extends StatefulWidget {
   const ItemsScreen({super.key});
@@ -108,19 +108,49 @@ class _ItemsScreenState extends State<ItemsScreen> {
     }
   }
 
-  // Open the detail screen, which hands back the item if it was edited
-  Future<void> _openItem(Item item) async {
-    final edited = await Navigator.push<Item>(
-      context,
-      MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
+  // Open the detail screen, which hands back an updated or deleted result
+// Open the detail screen, which hands back an updated or deleted result
+Future<void> _openItem(Item item) async {
+  final result = await Navigator.push<ItemDetailResult>(
+    context,
+    MaterialPageRoute(builder: (_) => ItemDetailScreen(item: item)),
+  );
+
+  if (result == null || !mounted) return;
+
+  final index = _items.indexOf(item);
+  if (index == -1) return;
+
+  // Delete item from detail screen
+  if (result.isDeleted) {
+    setState(() => _items.removeAt(index));
+
+    final saved = await _saveItems();
+
+    if (!mounted || !saved) return;
+
+    _showMessage(
+      '${item.name} deleted (${result.deleteReason})',
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () async {
+          if (!mounted) return;
+
+          setState(() {
+            _items.insert(index.clamp(0, _items.length), item);
+          });
+
+          await _saveItems();
+        },
+      ),
     );
 
-    if (edited == null || !mounted) return;
+    return;
+  }
 
-    setState(() {
-      final index = _items.indexOf(item);
-      if (index != -1) _items[index] = edited;
-    });
+  // Edit item or update its status
+  if (result.updatedItem != null) {
+    setState(() => _items[index] = result.updatedItem!);
 
     final saved = await _saveItems();
 
@@ -128,6 +158,7 @@ class _ItemsScreenState extends State<ItemsScreen> {
       _showMessage('Changes saved');
     }
   }
+}
 
   // E4: swipe to delete, with Undo
   // void _deleteItem(Item item) {
