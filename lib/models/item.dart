@@ -32,4 +32,27 @@ class Item {
       description ?? this.description,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'location': location,
+      'date': date,
+      'status': status,
+      'contact': contact,
+      'description': description,
+    };
+  }
+
+  // Reconstruct Item object from a JSON Map
+  factory Item.fromJson(Map<String, dynamic> json) {
+    return Item(
+      json['name'] as String,
+      json['location'] as String,
+      json['date'] as String,
+      json['status'] as String,
+      json['contact'] as String,
+      json['description'] as String,
+    );
+  }
 }
