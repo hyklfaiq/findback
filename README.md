@@ -174,7 +174,7 @@ lib/
 
 | Member | Matric No. | Contributions |
 |--------|------------|---------------|
-| Muhammad Hannan bin Rozlan | 2319717 | ItemStorage using SharedPreferences, JSON serialization and deserialization, CRUD and Undo persistence integration, Profile screen with editing, validation and local persistence, About screen, E6 full item details clipboard copy, merge conflict resolution, integration testing and README documentation. |
+| Muhammad Hannan bin Rozlan | 2319717 | ItemStorage using SharedPreferences, JSON serialization and deserialization, Profile screen, validation and local persistence, About screen, E6 full item details clipboard copy, integration testing and README documentation. |
 | Muhammad Haikal Faiq bin Hairulhuda | 2318463 | Git repository, Item model and sample data, bottom navigation shell, Navigator routes, Items screen, search functionality, status filter chips, E3 Stats Card. |
 | Muhammad Harith Syafi bin Jasmi | 2313387 | Item Details screen, status transitions and confirmation dialogs, deletion with confirmation, status timeline, StatusBadge custom widget, E6 Copy Contact. |
 | Muhammad Mirza Aqashah bin Abdul Razak | 2319639 | Add/Edit Item form, form validation, date picker, status dropdown, E4 Swipe to Delete and Undo SnackBar. |
