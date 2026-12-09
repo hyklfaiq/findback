@@ -75,6 +75,32 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     _showSnack('Contact copied to clipboard');
   }
 
+  // E6: Copy full item details to clipboard
+  Future<void> _copyItemDetails() async {
+    final details = [
+      'FindBack – Item Details',
+      '',
+      'Item: ${_item.name}',
+      'Location: ${_item.location}',
+      'Date Reported: ${_item.date}',
+      'Status: ${_item.status}',
+      'Description: ${_item.description.trim().isEmpty ? 'Not provided' : _item.description}',
+      'Contact: ${_item.contact.trim().isEmpty ? 'Not provided' : _item.contact}',
+    ].join('\n');
+
+    try {
+      await Clipboard.setData(ClipboardData(text: details));
+
+      if (!mounted) return;
+
+      _showSnack('Item details copied to clipboard');
+    } catch (e) {
+      if (!mounted) return;
+
+      _showSnack('Failed to copy item details');
+    }
+  }
+
   // Change status flow + confirmation dialog
   Future<void> _confirmStatusChange() async {
     final nextStatus = _nextStatus();
@@ -199,9 +225,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         margin: const EdgeInsets.only(top: 8),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primaryContainer.withValues(alpha: 0.4),
+                          color: Theme.of(context).colorScheme.primaryContainer
+                              .withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text(
@@ -349,7 +374,22 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                   ),
                 ),
               ),
+
+              const SizedBox(height: 16),
+
+              // E6: Copy full item details
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _copyItemDetails,
+                  icon: const Icon(Icons.copy_all_outlined),
+                  label: const Text('Copy Item Details'),
+                ),
+              ),
+
               const SizedBox(height: 24),
+
+              // Change status button
 
               // Change status button
               SizedBox(
@@ -528,9 +568,8 @@ class _DetailRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(color: Colors.grey.shade600),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(color: Colors.grey.shade600),
               ),
               const SizedBox(height: 2),
               Text(
