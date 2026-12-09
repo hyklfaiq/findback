@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:findback/screens/items_screen.dart';
 import 'package:findback/screens/about_screen.dart';
+import 'package:findback/screens/profile_screen.dart';
 
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
@@ -15,7 +16,7 @@ class _ShellScreenState extends State<ShellScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _tab,
-        children: const [ItemsScreen(), AboutScreen()],
+        children: const [ItemsScreen(), ProfileScreen(), AboutScreen()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
@@ -25,6 +26,11 @@ class _ShellScreenState extends State<ShellScreen> {
             icon: Icon(Icons.list_outlined),
             selectedIcon: Icon(Icons.list),
             label: 'Items',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
           ),
           NavigationDestination(
             icon: Icon(Icons.info_outline),
